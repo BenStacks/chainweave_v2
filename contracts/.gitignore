@@ -1,0 +1,40 @@
+node_modules
+.env*
+.env
+.env.example
+.env.local
+.env.production
+.env.development
+coverage
+coverage.json
+typechain
+typechain-types
+dependencies
+
+# Hardhat files
+cache
+artifacts
+
+# Foundry files
+out
+cache_forge
+
+access_token
+
+localnet.json
+
+test-ledger
+
+lib
+
+# Build outputs
+dist
+*.tsbuildinfo
+
+# IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+Thumbs.db
