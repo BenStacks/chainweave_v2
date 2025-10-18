@@ -1,0 +1,72 @@
+# Google App Engine configuration for ChainWeave AI Backend
+runtime: nodejs20
+
+# Environment variables (reading from Secret Manager)
+env_variables:
+  NODE_ENV: production
+  PORT: 8080
+
+  # Database
+  MONGODB_URI: $$SECRET[chainweave-mongodb-uri]
+
+  # JWT Secrets
+  JWT_SECRET: $$SECRET[chainweave-jwt-secret]
+  JWT_REFRESH_SECRET: $$SECRET[chainweave-jwt-refresh-secret]
+
+  # ZetaChain
+  ZETACHAIN_RPC_URL: $$SECRET[chainweave-zetachain-rpc-url]
+  BACKEND_PRIVATE_KEY: $$SECRET[chainweave-backend-private-key]
+
+  # Smart Contracts
+  CHAINWEAVE_CONTRACT_ADDRESS: $$SECRET[chainweave-chainweave-contract-address]
+  ETHEREUM_SEPOLIA_MINTER: $$SECRET[chainweave-ethereum-sepolia-minter]
+  BASE_SEPOLIA_MINTER: $$SECRET[chainweave-base-sepolia-minter]
+  BSC_TESTNET_MINTER: $$SECRET[chainweave-bsc-testnet-minter]
+  POLYGON_AMOY_MINTER: $$SECRET[chainweave-polygon-amoy-minter]
+
+  # AI APIs
+  GEMINI_API_KEY: $$SECRET[chainweave-gemini-api-key]
+  GEMINI_MODEL: $$SECRET[chainweave-gemini-model]
+  OPENAI_API_KEY: $$SECRET[chainweave-openai-api-key]
+
+  # Pinata IPFS
+  PINATA_API_KEY: $$SECRET[chainweave-pinata-api-key]
+  PINATA_API_SECRET: $$SECRET[chainweave-pinata-api-secret]
+  PINATA_JWT: $$SECRET[chainweave-pinata-jwt]
+
+  # CORS and Admin
+  CORS_ORIGIN: $$SECRET[chainweave-cors-origin]
+  ADMIN_WALLETS: $$SECRET[chainweave-admin-wallets]
+
+  # Additional config
+  MAX_FILE_SIZE: $$SECRET[chainweave-max-file-size]
+  LOG_LEVEL: $$SECRET[chainweave-log-level]
+
+# Automatic scaling configuration
+automatic_scaling:
+  min_instances: 1
+  max_instances: 10
+  target_cpu_utilization: 0.6
+  target_throughput_utilization: 0.6
+
+# Resource allocation
+resources:
+  cpu: 1
+  memory_gb: 2
+  disk_size_gb: 10
+
+# Health check configuration
+readiness_check:
+  path: '/health'
+  check_interval_sec: 5
+  timeout_sec: 4
+  failure_threshold: 2
+  success_threshold: 2
+  app_start_timeout_sec: 300
+
+liveness_check:
+  path: '/health'
+  check_interval_sec: 30
+  timeout_sec: 4
+  failure_threshold: 4
+  success_threshold: 2

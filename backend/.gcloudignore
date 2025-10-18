@@ -1,0 +1,41 @@
+# Production deployment - only include necessary files
+*
+
+# Include only essential files
+!package.json
+!package-lock.json
+!dist/
+!cloudbuild-cloudrun.yaml
+!Dockerfile
+
+# Explicitly exclude large/unnecessary directories
+node_modules/
+src/
+debug-*.js
+test-*.js
+coverage/
+*.md
+README*
+docs/
+LICENSE*
+.env*
+.vscode/
+.idea/
+.DS_Store
+.git/
+.gitignore
+*.log
+logs/
+yarn.lock
+setup-secrets.sh
+deploy-gcp.sh
+DEPLOYMENT.md
+cloudbuild.yaml
+*.test.*
+*.spec.*
+jest.config.*
+.eslintrc*
+.prettierrc*
+tsconfig.json
+*.ts
+*.tsx
