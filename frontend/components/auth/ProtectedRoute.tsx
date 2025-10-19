@@ -6,8 +6,8 @@ import { motion } from 'framer-motion';
 import { Loader2, Wallet, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useWeb3 } from '@/contexts/Web3Context';
-import { WalletConnector } from '@/components/wallet/WalletConnector';
+import { usePrivyWallet } from '@/src/hooks/usePrivyWallet';
+import { WalletButton } from '@/components/wallet/WalletButton';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -22,7 +22,7 @@ export function ProtectedRoute({
   requireSupportedChain = false,
   redirectTo = '/'
 }: ProtectedRouteProps) {
-  const { wallet, isSupportedChain, providers } = useWeb3();
+  const { wallet, isSupportedChain, ready } = usePrivyWallet();
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
@@ -71,11 +71,16 @@ export function ProtectedRoute({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <WalletConnector />
-              
+              <div className="text-center space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  Connect with email, social login, or your wallet
+                </p>
+                <WalletButton variant="dashboard" className="w-full" />
+              </div>
+
               <div className="text-center">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => router.push(redirectTo)}
                   className="w-full"
                 >

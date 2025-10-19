@@ -1,0 +1,30 @@
+name: chainweave-ai
+description: Cross-chain NFT indexer for AI-generated NFTs on Ethereum Sepolia and Monad Testnet
+
+contracts:
+  - name: ChainWeaveNFT
+    abi_file_path: ./abis/ChainWeaveNFT.json
+    handler: ./src/EventHandlers.ts
+    events:
+      - event: NFTMinted(uint256 indexed tokenId, address indexed owner, string tokenURI, uint256 timestamp)
+      - event: Transfer(address indexed from, address indexed to, uint256 indexed tokenId)
+      - event: NFTBurned(uint256 indexed tokenId, address indexed owner, uint256 timestamp)
+
+networks:
+  - id: 11155111
+    rpc_config:
+      url: https://sepolia.drpc.org
+    start_block: 7373000
+    contracts:
+      - name: ChainWeaveNFT
+        address:
+          - 0xBc0E4fAdcfD447D084C2EC66D5265d7F714eDdCE
+
+  - id: 10143
+    rpc_config:
+      url: https://testnet-rpc.monad.xyz
+    start_block: 44209159
+    contracts:
+      - name: ChainWeaveNFT
+        address:
+          - 0x8D845bAb6cCaE67f0F60453e4e736d48D925f167

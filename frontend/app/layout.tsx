@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Web3Provider } from "@/contexts/Web3Provider";
+import { PrivyProvider } from "@/src/providers/PrivyProvider";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -75,9 +75,9 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          <Web3Provider>
+          <PrivyProvider>
             {children}
-          </Web3Provider>
+          </PrivyProvider>
         </ThemeProvider>
       </body>
     </html>

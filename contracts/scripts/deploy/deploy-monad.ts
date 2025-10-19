@@ -24,7 +24,17 @@ async function main() {
   console.log("📦 Deploying ChainWeaveNFT contract...");
 
   const ChainWeaveNFT = await ethers.getContractFactory("ChainWeaveNFT");
-  const chainweaveNFT = await ChainWeaveNFT.deploy(deployerAddress);
+
+  // Get current gas price and increase it slightly
+  const feeData = await ethers.provider.getFeeData();
+  const gasPrice = feeData.gasPrice ? (feeData.gasPrice * 120n) / 100n : undefined; // 20% higher
+
+  console.log("   Gas Price:", gasPrice ? ethers.formatUnits(gasPrice, "gwei") : "auto", "Gwei");
+
+  const chainweaveNFT = await ChainWeaveNFT.deploy(deployerAddress, {
+    gasPrice: gasPrice,
+    gasLimit: 3000000, // Reduced gas limit
+  });
 
   await chainweaveNFT.waitForDeployment();
   const contractAddress = await chainweaveNFT.getAddress();

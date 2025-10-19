@@ -1,0 +1,12 @@
+{
+  "network": "monad_testnet",
+  "chainId": 10143,
+  "contractAddress": "0x8D845bAb6cCaE67f0F60453e4e736d48D925f167",
+  "deployer": "0xAeF7B1596cD0a4Ec7f0D12E0ba440AdF2c2AE32f",
+  "deploymentTime": "2025-10-19T21:13:37.055Z",
+  "transactionHash": "0x5a3e1a1959e157198686c39324db147920ba16fb7cf9d5313ed1c566b769ee6c",
+  "blockNumber": 44209159,
+  "name": "ChainWeave AI NFT",
+  "symbol": "CWAI",
+  "mintFee": "0"
+}

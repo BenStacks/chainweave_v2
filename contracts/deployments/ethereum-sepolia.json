@@ -1,0 +1,12 @@
+{
+  "network": "ethereum_sepolia",
+  "chainId": 11155111,
+  "contractAddress": "0xBc0E4fAdcfD447D084C2EC66D5265d7F714eDdCE",
+  "deployer": "0xAeF7B1596cD0a4Ec7f0D12E0ba440AdF2c2AE32f",
+  "deploymentTime": "2025-10-19T13:08:38.761Z",
+  "transactionHash": "0xd70f1141034afd0b25e24f0f84574ca20d1efea7b9a6fb0933ed2febad95d47b",
+  "blockNumber": null,
+  "name": "ChainWeave AI NFT",
+  "symbol": "CWAI",
+  "mintFee": "0"
+}

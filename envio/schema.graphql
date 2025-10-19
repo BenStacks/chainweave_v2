@@ -1,0 +1,33 @@
+type NFT {
+  id: ID!
+  tokenId: String!
+  owner: String!
+  uri: String!
+  chainId: Int!
+  contractAddress: String!
+  mintedAt: BigInt!
+  updatedAt: BigInt!
+  burned: Boolean!
+  transfers: Int!
+}
+
+type User {
+  id: ID!
+  address: String!
+  totalMinted: Int!
+  totalBurned: Int!
+  totalReceived: Int!
+  totalSent: Int!
+  firstActivity: BigInt!
+  lastActivity: BigInt!
+}
+
+type PlatformStats {
+  id: ID!
+  totalMinted: Int!
+  totalBurned: Int!
+  totalUsers: Int!
+  totalTransfers: Int!
+  lastUpdated: BigInt!
+  chainId: Int!
+}

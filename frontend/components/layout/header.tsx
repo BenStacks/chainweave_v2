@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { ChainWeaveLogo, ChainWeaveLogoCompact } from "@/components/ui/chainweave-logo"
 import { WalletButton } from "@/components/wallet/WalletButton"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { cn } from "@/lib/utils"
 
 const navigationItems = [
@@ -21,7 +21,7 @@ const navigationItems = [
 
 export function Header() {
   const [isScrolled, setIsScrolled] = React.useState(false)
-  const { wallet } = useWeb3()
+  const { wallet } = usePrivyWallet()
 
   React.useEffect(() => {
     const handleScroll = () => {
