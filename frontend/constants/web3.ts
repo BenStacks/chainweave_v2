@@ -27,7 +27,7 @@ export const MONAD_TESTNET = SUPPORTED_CHAINS[1];
 // Contract Addresses (per chain)
 export const CONTRACT_ADDRESSES: Record<number, string> = {
   11155111: process.env.NEXT_PUBLIC_CHAINWEAVE_NFT_ETHEREUM || '0xBc0E4fAdcfD447D084C2EC66D5265d7F714eDdCE',
-  10143: process.env.NEXT_PUBLIC_CHAINWEAVE_NFT_MONAD || '0x0000000000000000000000000000000000000000',
+  10143: process.env.NEXT_PUBLIC_CHAINWEAVE_NFT_MONAD || '0x8D845bAb6cCaE67f0F60453e4e736d48D925f167',
 };
 
 // Bundler URLs for Smart Accounts
@@ -38,7 +38,7 @@ export const BUNDLER_URLS: Record<number, string> = {
 
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1',
+  BASE_URL: process.env.NEXT_PUBLIC_BACKEND_URL ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1` : 'http://localhost:3001/api/v1',
   ENDPOINTS: {
     // Authentication
     WALLET_AUTHENTICATE: '/auth/authenticate',

@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import { TrendingUp, TrendingDown, Wallet, Image, Coins, BarChart3, Loader2 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { apiService } from "@/services/api"
 import { useToast } from "@/hooks/use-toast"
 import React from "react"
@@ -34,7 +34,7 @@ interface UserStats {
 export function StatsCards() {
   const [stats, setStats] = React.useState<StatsData[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const { wallet } = useWeb3();
+  const { wallet } = usePrivyWallet();
   const { toast } = useToast();
 
   const fetchUserStats = React.useCallback(async () => {

@@ -5,28 +5,28 @@ import { ArrowRight, Zap, Globe, Layers } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 
 const features = [
   {
     icon: Zap,
-    title: "AI-Powered",
-    description: "Generate unique NFTs using advanced AI algorithms"
+    title: "AI-Powered Generation",
+    description: "Generate unique NFTs using GPT-5-nano and DALL-E 3"
   },
   {
     icon: Globe,
-    title: "Cross-Chain",
-    description: "Mint and trade across multiple blockchain networks"
+    title: "Multi-Chain Support",
+    description: "Mint on Ethereum Sepolia and Monad Testnet seamlessly"
   },
   {
     icon: Layers,
-    title: "ZetaChain Native",
-    description: "Built specifically for ZetaChain's Universal Apps"
+    title: "Gasless Minting",
+    description: "MetaMask Smart Accounts with delegation for zero-fee NFTs"
   }
 ]
 
 export function HeroSection() {
-  const { wallet } = useWeb3();
+  const { wallet } = usePrivyWallet();
 
   return (
     <section className="relative min-h-screen flex items-center justify-center pt-32 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
@@ -79,9 +79,9 @@ export function HeroSection() {
             transition={{ delay: 0.4, duration: 0.8 }}
             className="text-base sm:text-lg lg:text-xl text-muted-foreground mb-8 sm:mb-10 lg:mb-12 max-w-2xl lg:max-w-3xl mx-auto leading-relaxed px-4 sm:px-0"
           >
-            ChainWeave AI revolutionizes NFT creation by combining artificial intelligence 
-            with ZetaChain's cross-chain capabilities. Generate, mint, and trade unique 
-            digital assets across multiple blockchain networks seamlessly.
+            ChainWeave AI combines GPT-5-nano and DALL-E 3 to generate stunning NFTs.
+            Powered by MetaMask Smart Accounts for gasless minting across Ethereum and Monad.
+            Create, mint, and explore unique digital assets with AI-driven creativity.
           </motion.p>
 
           {/* CTA Buttons */}

@@ -278,6 +278,13 @@ class APIService {
       });
     },
 
+    // Process pending requests
+    processPendingRequests: async () => {
+      return this.request<{ success: boolean; data?: any; error?: string }>('/requests/process', {
+        method: 'POST',
+      });
+    },
+
     // Get requests by wallet address
     getRequestsByWallet: async (walletAddress: string, params?: {
       page?: number;
@@ -729,7 +736,7 @@ class APIService {
     return this.ai.generate({
       prompt: request.prompt,
       style: request.style,
-      destinationChainId: 1, // Default to Ethereum
+      destinationChainId: 11155111, // Default to Ethereum Sepolia
     });
   }
 
@@ -762,7 +769,7 @@ class APIService {
   async mintNFT(request: NFTMintRequest): Promise<NFTMintResponse> {
     return this.nft.createRequest({
       prompt: request.description,
-      destinationChainId: request.targetChain || 1,
+      destinationChainId: request.targetChain || 11155111, // Default to Ethereum Sepolia
       recipient: request.to,
     });
   }

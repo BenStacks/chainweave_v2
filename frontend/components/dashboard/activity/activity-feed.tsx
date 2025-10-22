@@ -20,7 +20,7 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { apiService } from "@/services/api"
 import { useToast } from "@/hooks/use-toast"
 import React from "react"
@@ -140,7 +140,7 @@ const recentNotifications = [
 ]
 
 export function ActivityFeed() {
-  const { wallet } = useWeb3()
+  const { wallet } = usePrivyWallet()
   const { toast } = useToast()
   
   const [filter, setFilter] = useState("all")

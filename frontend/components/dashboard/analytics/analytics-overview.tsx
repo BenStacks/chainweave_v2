@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TrendingUp, TrendingDown, Activity, Eye, Heart, DollarSign, Users, Download, Loader2 } from "lucide-react"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { apiService } from "@/services/api"
 import { useToast } from "@/hooks/use-toast"
 import React from "react"
@@ -80,7 +80,7 @@ const topPerformers = [
 ]
 
 export function AnalyticsOverview() {
-  const { wallet } = useWeb3()
+  const { wallet } = usePrivyWallet()
   const { toast } = useToast()
   
   // State for analytics data

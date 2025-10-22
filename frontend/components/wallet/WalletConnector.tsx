@@ -6,7 +6,7 @@ import { Wallet, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useWeb3 } from '@/contexts/Web3Context';
+import { useWeb3 } from '@/src/hooks/usePrivyWallet';
 import { SUPPORTED_CHAINS } from '@/constants/web3';
 
 export function WalletConnector() {
@@ -20,7 +20,7 @@ export function WalletConnector() {
     connectWallet, 
     disconnectWallet,
     switchChain 
-  } = useWeb3();
+  } = usePrivyWallet();
 
   const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
 

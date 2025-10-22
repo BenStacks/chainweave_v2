@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { apiService } from "@/services/api"
 import { useToast } from "@/hooks/use-toast"
 import React from "react"
@@ -58,7 +58,7 @@ const getRarityColor = (category: string) => {
 }
 
 export default function NFTGallery() {
-  const { wallet } = useWeb3()
+  const { wallet } = usePrivyWallet()
   const [nfts, setNfts] = React.useState<BackendNFTMetadata[]>([])
   const [selectedNft, setSelectedNft] = React.useState<BackendNFTMetadata | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
@@ -287,16 +287,25 @@ export default function NFTGallery() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem>View Details</DropdownMenuItem>
                             {nft.metadataUrl && (
-                              <DropdownMenuItem 
+                              <DropdownMenuItem
                                 onClick={() => window.open(nft.metadataUrl, '_blank')}
                               >
                                 View Metadata
                               </DropdownMenuItem>
                             )}
                             {nft.transactionHash && (
-                              <DropdownMenuItem 
+                              <DropdownMenuItem
                                 onClick={() => {
-                                  const explorerUrl = `https://explorer.zetachain.com/tx/${nft.transactionHash}`;
+                                  // Determine chain ID from chain name
+                                  let explorerUrl = '';
+                                  if (nft.chain?.toLowerCase().includes('sepolia')) {
+                                    explorerUrl = `https://sepolia.etherscan.io/tx/${nft.transactionHash}`;
+                                  } else if (nft.chain?.toLowerCase().includes('monad')) {
+                                    explorerUrl = `https://explorer.testnet.monad.xyz/tx/${nft.transactionHash}`;
+                                  } else {
+                                    // Default to sepolia
+                                    explorerUrl = `https://sepolia.etherscan.io/tx/${nft.transactionHash}`;
+                                  }
                                   window.open(explorerUrl, '_blank');
                                 }}
                               >

@@ -6,8 +6,8 @@ import {
   toMetaMaskSmartAccount,
   type MetaMaskSmartAccount,
 } from "@metamask/delegation-toolkit";
-import { monadTestnet } from "@/config/wagmi";
-import { getBundlerClient, getPaymasterClient, getPublicClient } from "@/config/bundler";
+import { monadTestnet } from "@/src/config/wagmi";
+import { getBundlerClient, getPaymasterClient, getPublicClient } from "@/src/config/bundler";
 
 interface UseSmartAccountReturn {
   smartAccount: MetaMaskSmartAccount<Implementation> | null;

@@ -4,7 +4,7 @@ description: Cross-chain NFT indexer for AI-generated NFTs on Ethereum Sepolia a
 contracts:
   - name: ChainWeaveNFT
     abi_file_path: ./abis/ChainWeaveNFT.json
-    handler: ./src/EventHandlers.ts
+    handler: ./src/EventHandlers.js
     events:
       - event: NFTMinted(uint256 indexed tokenId, address indexed owner, string tokenURI, uint256 timestamp)
       - event: Transfer(address indexed from, address indexed to, uint256 indexed tokenId)

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { formatDate, formatAddress } from "@/lib/utils"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { apiService } from "@/services/api"
 import { useToast } from "@/hooks/use-toast"
 import React from "react"
@@ -74,7 +74,7 @@ export function RecentActivity() {
   const [activities, setActivities] = React.useState<ActivityItem[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [copiedHash, setCopiedHash] = React.useState<string | null>(null);
-  const { wallet } = useWeb3();
+  const { wallet } = usePrivyWallet();
   const { toast } = useToast();
 
   const fetchRecentActivity = React.useCallback(async () => {

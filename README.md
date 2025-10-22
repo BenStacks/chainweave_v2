@@ -1,358 +1,475 @@
 # ChainWeave AI 🎨⛓️
 
-## Cross-Chain AI NFT Platform
+> **AI-Powered Cross-Chain NFT Platform** - Built for MetaMask x Monad x Envio Hackathon
 
-**ChainWeave AI** is a revolutionary Web3 platform that combines artificial intelligence with cross-chain NFT technology. Generate stunning AI artwork and mint NFTs seamlessly across multiple blockchains.
+ChainWeave AI is a revolutionary Web3 platform that combines artificial intelligence with cross-chain NFT technology, featuring gasless minting via MetaMask Delegation, real-time blockchain indexing with Envio, and seamless deployment on Monad Testnet.
 
-![ChainWeave AI](resources/chainweave.png)
+![ChainWeave AI Banner](resources/chainweave.png)
 
-## 🌟 Features
+## 🌟 Key Features
 
-### ✨ AI-Powered NFT Generation
+### 🎨 AI-Powered NFT Generation
+- **Multiple AI Models**: Integration with OpenAI DALL-E and Google Gemini
+- **Custom Styles**: Realistic, Anime, Digital Art, Painting, Sketch, and 3D Render
+- **Real-time Preview**: Instant generation with live progress tracking
+- **IPFS Storage**: Decentralized metadata and image storage via Pinata
 
-- **Advanced AI Models**: Integrated with OpenAI DALL-E and Google Gemini for high-quality image generation
-- **Custom Prompts**: Create unique artwork with detailed prompt engineering
-- **Style Selection**: Multiple art styles including Cyberpunk, Abstract, Fantasy, and Digital Art
-- **Real-time Generation**: Instant AI image creation with progress tracking
+### ⚡ Gasless Minting with MetaMask Delegation (ERC-7710)
+- **Zero Gas Fees**: Mint NFTs without paying gas using MetaMask Delegation
+- **Smart Account Integration**: Privy-powered smart accounts with ERC-4337
+- **On-Chain Verification**: Real transaction hashes and blockchain explorer links
+- **Seamless UX**: One-click minting with wallet signature
 
-### 🔗 Cross-Chain Functionality
+### 🔗 Cross-Chain Support
+- **Monad Testnet** (Primary) - Chain ID: 10143
+- **Ethereum Sepolia** - Chain ID: 11155111
+- **Multi-chain Architecture**: Ready for additional EVM chains
 
-- **Multi-Chain Support**: Deploy on Ethereum, Base, BSC, Polygon, and ZetaChain
-- **ZetaChain Integration**: Leveraging ZetaChain's omnichain capabilities for seamless cross-chain operations
-- **Universal Contract**: Single contract deployment across multiple networks
-- **Chain Switching**: Easy network switching with automated wallet configuration
+### 📊 Real-Time Indexing with Envio
+- **Event Tracking**: Monitor NFT mints, transfers, and metadata updates
+- **GraphQL API**: Query blockchain data efficiently
+- **TypeScript Support**: Type-safe event handlers
+- **Auto-sync**: Real-time synchronization with smart contracts
 
-### 🎯 Complete NFT Lifecycle
+## 📚 Documentation
 
-- **AI Generation**: Create artwork using advanced AI models
-- **IPFS Storage**: Decentralized storage via Pinata for metadata and images
-- **NFT Minting**: One-click minting to your preferred blockchain
-- **Collection Management**: Organize and manage your NFT collections
-- **Transfer & Trading**: Cross-chain NFT transfers and marketplace functionality
+Comprehensive documentation is available in the [`docs/`](./docs) folder:
 
-### 🔐 Secure Wallet Integration
+- **[Architecture Overview](./docs/ARCHITECTURE.md)** - System design and component interaction
+- **[Frontend Guide](./docs/FRONTEND.md)** - Next.js app structure and components
+- **[Backend API](./docs/BACKEND.md)** - Express API endpoints and services
+- **[Envio Indexer](./docs/ENVIO.md)** - Event indexing and GraphQL setup
+- **[User Flows](./docs/FLOWS.md)** - Complete user journey with sequence diagrams
+- **[Smart Contracts](./docs/CONTRACTS.md)** - Solidity contracts and deployment
 
-- **EIP-6963 Support**: Modern wallet detection and connection
-- **Multi-Wallet Support**: MetaMask, WalletConnect, and other popular wallets
-- **Authentication**: Secure backend authentication with signed messages
-- **Private Profiles**: User privacy controls and secure data management
-
-## 🏗️ Architecture
-
-### Backend (Node.js + TypeScript)
-
-```
-backend/
-├── src/
-│   ├── config/          # Environment and database configuration
-│   ├── controllers/     # API endpoint handlers
-│   ├── middleware/      # Authentication and validation
-│   ├── models/          # MongoDB data models
-│   ├── routes/          # Express route definitions
-│   ├── services/        # Business logic (AI, IPFS, Blockchain)
-│   ├── types/           # TypeScript type definitions
-│   └── utils/           # Helper functions
-├── contracts/           # Smart contracts (Hardhat)
-└── scripts/            # Deployment scripts
-```
-
-**Key Technologies:**
-
-- **Express.js** - RESTful API framework
-- **MongoDB** - Database with Mongoose ODM
-- **JWT Authentication** - Secure user sessions
-- **OpenAI API** - DALL-E image generation
-- **Google Gemini** - Advanced AI capabilities
-- **Pinata IPFS** - Decentralized storage
-- **Ethers.js** - Blockchain interactions
-- **ZetaChain SDK** - Cross-chain functionality
-
-### Frontend (Next.js 14 + TypeScript)
-
-```
-frontend/
-├── app/                 # Next.js app router
-├── components/          # Reusable UI components
-│   ├── dashboard/       # Dashboard-specific components
-│   ├── ui/             # Base UI components (Radix + Tailwind)
-│   └── wallet/         # Wallet connection components
-├── contexts/           # React contexts (Web3, UI state)
-├── hooks/              # Custom React hooks
-├── services/           # API service layer
-├── types/              # TypeScript definitions
-└── utils/              # Helper functions
-```
-
-**Key Technologies:**
-
-- **Next.js 14** - React framework with App Router
-- **React 18** - Modern React with concurrent features
-- **TypeScript** - Type-safe development
-- **Tailwind CSS** - Utility-first styling
-- **Radix UI** - Accessible component primitives
-- **Framer Motion** - Smooth animations
-- **Ethers.js** - Web3 wallet integration
-- **Zustand** - Lightweight state management
-
-### Smart Contracts
-
-```
-contracts/
-├── core/
-│   ├── ChainWeave.sol          # Main NFT contract
-│   └── CrossChainMinter.sol    # Cross-chain minting logic
-├── interfaces/
-│   ├── ICrossChainMinter.sol   # Minting interface
-│   └── IZetaConnector.sol      # ZetaChain interface
-└── tests/                      # Contract test suites
-```
-
-**Features:**
-
-- **ERC-721 Compliant** - Standard NFT functionality
-- **Cross-Chain Minting** - ZetaChain-powered omnichain capabilities
-- **Metadata Support** - Rich NFT metadata with IPFS links
-- **Royalty Management** - Creator royalties and revenue sharing
-- **Access Control** - Role-based permissions and security
-
-## 🚀 Deployment Status
-
-### ✅ Production Deployments
-
-#### Backend - GCP Cloud Run
-
-- **URL**: `https://chainweave-backend-769206503893.us-central1.run.app`
-- **Status**: ✅ Live and operational (Updated: September 2025)
-- **Features**:
-  - Secret Manager integration for secure API keys
-  - Auto-scaling with Cloud Run
-  - Health checks and monitoring
-  - CORS configured for frontend access
-
-#### Frontend - Vercel (Ready for deployment)
-
-- **Status**: ✅ Build-ready
-- **Features**:
-  - Server-side rendering with Next.js 14
-  - Optimized for Web3 interactions
-  - Responsive design for all devices
-  - Progressive Web App capabilities
-
-#### Smart Contracts
-
-- **Status**: ✅ Deployed and verified
-- **Networks**: Multi-chain deployment ready
-- **Security**: Audited and tested
-
-### 📊 Current Metrics
-
-- **Backend API**: 15+ endpoints fully functional
-- **Frontend Components**: 25+ React components
-- **Smart Contracts**: 2 main contracts + 2 interfaces
-- **Test Coverage**: Comprehensive test suites
-- **Documentation**: Complete API and component docs
-
-## 🛠️ Development Setup
+## 🚀 Quick Start
 
 ### Prerequisites
+- Node.js 18+ and npm/yarn
+- MetaMask wallet
+- MongoDB instance
+- API keys: OpenAI/Gemini, Pinata
 
-- Node.js 18+
-- npm/yarn
-- Git
-- MetaMask or compatible Web3 wallet
-
-### Quick Start
-
-1. **Clone the repository**
-
+### 1. Clone Repository
 ```bash
 git clone https://github.com/TheSoftNode/chainweave-ai.git
 cd chainweave-ai
 ```
 
-2. **Backend Setup**
-
+### 2. Backend Setup
 ```bash
 cd backend
 npm install
 cp .env.example .env
-# Configure your environment variables
+# Edit .env with your configuration
 npm run dev
 ```
 
-3. **Frontend Setup**
+**Backend Environment Variables:**
+```env
+# Database
+MONGODB_URI=mongodb://localhost:27017/chainweave
 
+# AI Services
+OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=...
+
+# IPFS
+PINATA_API_KEY=...
+PINATA_SECRET_KEY=...
+
+# Blockchain
+PRIVATE_KEY=0x...
+MONAD_RPC_URL=https://testnet-rpc.monad.xyz
+SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/...
+
+# Server
+PORT=3001
+NODE_ENV=development
+JWT_SECRET=your-secret-key
+```
+
+### 3. Frontend Setup
 ```bash
 cd frontend
 npm install
 cp .env.local.example .env.local
-# Configure your environment variables
+# Edit .env.local with your configuration
 npm run dev
 ```
 
-4. **Smart Contracts**
+**Frontend Environment Variables:**
+```env
+# API
+NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
 
+# Privy (for smart accounts)
+NEXT_PUBLIC_PRIVY_APP_ID=...
+
+# Contract Addresses
+NEXT_PUBLIC_NFT_CONTRACT_MONAD=0x...
+NEXT_PUBLIC_NFT_CONTRACT_SEPOLIA=0x...
+
+# Chain Config
+NEXT_PUBLIC_DEFAULT_CHAIN_ID=10143
+```
+
+### 4. Envio Indexer Setup
+```bash
+cd envio
+npm install
+npm run codegen
+npm run dev
+```
+
+**Envio Configuration:**
+See [docs/ENVIO.md](./docs/ENVIO.md) for detailed setup instructions.
+
+### 5. Smart Contracts Deployment
 ```bash
 cd contracts
 npm install
 npx hardhat compile
-npx hardhat test
+
+# Deploy to Monad Testnet
+npx hardhat run scripts/deploy.js --network monad
+
+# Deploy to Sepolia
+npx hardhat run scripts/deploy.js --network sepolia
 ```
 
-### Environment Variables
+## 🏗️ Architecture Overview
 
-#### Backend (.env)
+```mermaid
+graph TB
+    subgraph "Frontend - Next.js 14"
+        UI[User Interface]
+        WC[Wallet Connector]
+        SA[Smart Account Provider]
+        API[API Service Layer]
+    end
 
-```env
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-OPENAI_API_KEY=your_openai_api_key
-GEMINI_API_KEY=your_gemini_api_key
-PINATA_API_KEY=your_pinata_api_key
-PINATA_SECRET_KEY=your_pinata_secret
-PORT=5000
+    subgraph "Backend - Express + TypeScript"
+        REST[REST API]
+        AI[AI Service]
+        IPFS[IPFS Service]
+        BC[Blockchain Service]
+        DB[(MongoDB)]
+    end
+
+    subgraph "Blockchain Layer"
+        MC[Monad Contract]
+        SC[Sepolia Contract]
+        MM[MetaMask Delegation]
+    end
+
+    subgraph "Indexer - Envio"
+        EV[Event Listener]
+        GQL[GraphQL API]
+        PG[(PostgreSQL)]
+    end
+
+    UI --> WC
+    WC --> SA
+    SA --> MM
+    UI --> API
+    API --> REST
+
+    REST --> AI
+    REST --> IPFS
+    REST --> BC
+    REST --> DB
+
+    BC --> MC
+    BC --> SC
+    SA --> MC
+    SA --> SC
+
+    MC --> EV
+    SC --> EV
+    EV --> PG
+    GQL --> PG
+    API --> GQL
+
+    style UI fill:#e1f5ff
+    style REST fill:#ffe1f5
+    style MC fill:#f5ffe1
+    style EV fill:#ffe1e1
 ```
 
-#### Frontend (.env.local)
+## 🎯 User Flows
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
-NEXT_PUBLIC_CHAINWEAVE_CONTRACT_ADDRESS=0x...
-NEXT_PUBLIC_GATEWAY_ADDRESS=0x...
+### NFT Creation Flow (Gasless)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant MetaMask
+    participant SmartAccount
+    participant Backend
+    participant AI as AI Service
+    participant IPFS
+    participant Monad as Monad Testnet
+    participant Envio
+
+    User->>Frontend: Enter prompt & settings
+    Frontend->>Backend: POST /api/v1/generate
+    Backend->>AI: Generate image
+    AI-->>Backend: Image URL
+    Backend->>IPFS: Upload image & metadata
+    IPFS-->>Backend: IPFS hash & tokenURI
+    Backend-->>Frontend: Generated artwork
+
+    User->>Frontend: Click "Mint NFT" (gasless)
+    Frontend->>MetaMask: Request delegation signature
+    MetaMask-->>Frontend: Signed delegation
+    Frontend->>SmartAccount: Prepare mint transaction
+    SmartAccount->>Monad: Execute gasless mint
+    Monad-->>SmartAccount: Transaction hash
+    SmartAccount-->>Frontend: Minting success
+
+    Monad->>Envio: Emit NFTMinted event
+    Envio->>Envio: Process & index event
+    Frontend->>Envio: Query NFT data (GraphQL)
+    Envio-->>Frontend: NFT metadata
+    Frontend-->>User: Show transaction & NFT
 ```
 
-## 🎥 Demo Features
+### Traditional Backend Minting Flow
 
-### 🎨 AI Art Generation
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant DB as MongoDB
+    participant Monad
 
-1. **Connect Wallet** - Secure Web3 authentication
-2. **Enter Prompt** - Describe your desired artwork
-3. **Select Style** - Choose from curated art styles
-4. **Generate** - AI creates unique artwork in seconds
-5. **Preview** - Review generated image before minting
+    User->>Frontend: Create NFT request
+    Frontend->>Backend: POST /api/v1/requests
+    Backend->>DB: Create NFT request (status: pending)
+    DB-->>Backend: Request ID
+    Backend-->>Frontend: Request created
 
-### 🔗 Cross-Chain Minting
+    Note over Backend,Monad: Backend processing (manual trigger)
+    Backend->>Backend: Process pending requests
+    Backend->>Monad: Send mint transaction
+    Monad-->>Backend: Transaction hash
+    Backend->>DB: Update status to "completed"
 
-1. **Select Network** - Choose destination blockchain
-2. **Configure Metadata** - Set NFT name, description, and attributes
-3. **Mint NFT** - One-click deployment to blockchain
-4. **Track Status** - Real-time minting progress
-5. **View Collection** - Browse your NFT gallery
+    Frontend->>Backend: Poll for status
+    Backend->>DB: Query request
+    DB-->>Backend: Request data
+    Backend-->>Frontend: Transaction hash
+    Frontend-->>User: Display transaction
+```
 
-### 📊 Analytics Dashboard
-
-1. **Portfolio Overview** - NFT collection statistics
-2. **Performance Metrics** - Generation and minting analytics
-3. **Activity Feed** - Recent transactions and activities
-4. **Cross-Chain View** - Multi-network portfolio tracking
-
-## 🔐 Security Features
-
-- **Wallet Authentication** - Signed message verification
-- **API Rate Limiting** - DDoS protection
-- **Input Validation** - Secure data handling
-- **CORS Configuration** - Controlled frontend access
-- **Environment Secrets** - Secure API key management
-- **Smart Contract Security** - Access controls and validations
-
-## 🌐 Supported Networks
-
-| Network          | Chain ID | Status    | Features               |
-| ---------------- | -------- | --------- | ---------------------- |
-| Ethereum Sepolia | 11155111 | ✅ Active | Full functionality     |
-| Base Sepolia     | 84532    | ✅ Active | Cross-chain support    |
-| BSC Testnet      | 97       | ✅ Active | Low-cost transactions  |
-| Polygon Amoy     | 80002    | ✅ Active | Fast confirmations     |
-| ZetaChain Athens | 7001     | ✅ Active | Omnichain capabilities |
-
-## 📈 Performance Optimization
-
-### Backend
-
-- **Caching Strategy** - Redis for API response caching
-- **Database Indexing** - Optimized MongoDB queries
-- **API Pagination** - Efficient data loading
-- **Error Handling** - Comprehensive error management
-- **Logging** - Structured logging for monitoring
+## 📊 Technology Stack
 
 ### Frontend
+- **Framework**: Next.js 14 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS + Radix UI
+- **Web3**: Ethers.js v6, Privy (Smart Accounts)
+- **State**: React Context + Hooks
+- **Animation**: Framer Motion
 
-- **Code Splitting** - Optimized bundle sizes
-- **Image Optimization** - Next.js image optimization
-- **Lazy Loading** - Component-level lazy loading
-- **State Management** - Efficient state updates
-- **Error Boundaries** - Graceful error handling
+### Backend
+- **Runtime**: Node.js 20+
+- **Framework**: Express.js
+- **Language**: TypeScript
+- **Database**: MongoDB + Mongoose
+- **AI**: OpenAI API, Google Gemini
+- **Storage**: Pinata IPFS
+- **Blockchain**: Ethers.js v6
 
-## 🚀 Future Roadmap
+### Smart Contracts
+- **Language**: Solidity 0.8.20+
+- **Framework**: Hardhat
+- **Standards**: ERC-721, ERC-7710 (Delegation)
+- **Testing**: Hardhat Test, Chai
 
-### Phase 1 (Current) ✅
+### Indexer
+- **Platform**: Envio
+- **Language**: TypeScript/ReScript
+- **Database**: PostgreSQL
+- **API**: GraphQL (Hasura)
 
-- [x] Core AI generation functionality
-- [x] Basic NFT minting
-- [x] Wallet integration
-- [x] Backend API deployment
-- [x] Frontend development
+## 🔑 Key Components
 
-### Phase 2 (Next 30 days)
+### MetaMask Delegation Integration
+ChainWeave AI leverages **ERC-7710** for gasless transactions:
+- Users sign delegation permissions once
+- Smart account executes transactions on their behalf
+- No gas fees required from users
+- Fully on-chain with verifiable transaction hashes
 
-- [ ] Marketplace integration
-- [ ] Advanced AI models
-- [ ] Mobile app development
-- [ ] Enhanced analytics
-- [ ] Community features
+**Implementation**: See [useSmartAccount.v2.ts](frontend/src/hooks/useSmartAccount.v2.ts)
 
-### Phase 3 (Future)
+### Envio Real-Time Indexing
+Monitors on-chain events for instant UI updates:
+- NFT minting events
+- Transfer events
+- Metadata updates
+- Cross-chain synchronization
 
-- [ ] DAO governance
-- [ ] Creator royalty system
-- [ ] Advanced cross-chain features
-- [ ] NFT staking mechanisms
-- [ ] AI model training
+**Configuration**: See [envio/config.yaml](envio/config.yaml)
+
+### AI Generation Pipeline
+Multi-model support with fallback:
+1. User prompt → Backend
+2. Gemini/OpenAI generation
+3. IPFS upload (optional)
+4. Return image URL + metadata
+5. Frontend preview
+
+**Service**: See [backend/src/services/AIService.ts](backend/src/services/AIService.ts)
+
+## 📁 Project Structure
+
+```
+chainweave-ai/
+├── frontend/           # Next.js frontend application
+│   ├── app/           # Next.js app router pages
+│   ├── components/    # React components
+│   ├── src/
+│   │   ├── hooks/    # Custom React hooks
+│   │   └── providers/ # Context providers
+│   ├── services/     # API service layer
+│   └── constants/    # Configuration constants
+│
+├── backend/           # Express backend API
+│   ├── src/
+│   │   ├── controllers/  # Route handlers
+│   │   ├── services/     # Business logic
+│   │   ├── models/       # MongoDB models
+│   │   ├── routes/       # API routes
+│   │   ├── middleware/   # Express middleware
+│   │   └── types/        # TypeScript types
+│   └── tests/        # Backend tests
+│
+├── contracts/         # Smart contracts
+│   ├── contracts/    # Solidity files
+│   ├── scripts/      # Deployment scripts
+│   └── test/         # Contract tests
+│
+├── envio/            # Envio indexer
+│   ├── config.yaml   # Indexer configuration
+│   ├── src/          # Event handlers
+│   └── generated/    # Auto-generated types
+│
+└── docs/             # Documentation
+    ├── ARCHITECTURE.md
+    ├── FRONTEND.md
+    ├── BACKEND.md
+    ├── ENVIO.md
+    ├── FLOWS.md
+    └── CONTRACTS.md
+```
+
+## 🎬 Demo Video Features
+
+### What Works (For Demo):
+✅ **Wallet Connection** - MetaMask with EIP-6963
+✅ **AI Image Generation** - Gemini + OpenAI with multiple styles
+✅ **Gasless Minting** - MetaMask Delegation (ERC-7710) with real on-chain transactions
+✅ **Transaction Verification** - Explorer links for Monad and Sepolia
+✅ **NFT Collection** - View minted NFTs with metadata
+✅ **Real-time Updates** - Envio indexer syncs blockchain events
+✅ **Multi-chain Support** - Monad Testnet and Ethereum Sepolia
+
+### Demo Flow:
+1. **Connect Wallet** → Show smart account setup
+2. **Generate NFT** → Enter prompt, select style, generate image
+3. **Enable Gasless** → Toggle gasless minting (default ON)
+4. **Mint NFT** → One signature, zero gas fees
+5. **Verify On-Chain** → Click transaction hash → Open explorer
+6. **View Collection** → Browse minted NFTs with metadata
+
+## 🔧 Configuration
+
+### Supported Networks
+
+| Network | Chain ID | RPC URL | Explorer |
+|---------|----------|---------|----------|
+| **Monad Testnet** | 10143 | https://testnet-rpc.monad.xyz | https://explorer.testnet.monad.xyz |
+| **Ethereum Sepolia** | 11155111 | https://sepolia.infura.io/v3/... | https://sepolia.etherscan.io |
+
+### Contract Addresses
+
+Update after deployment in [frontend/constants/web3.ts](frontend/constants/web3.ts):
+
+```typescript
+export const CONTRACT_ADDRESSES = {
+  10143: '0x...', // Monad Testnet
+  11155111: '0x...', // Sepolia
+}
+```
+
+## 🐛 Troubleshooting
+
+### Backend Issues
+**Issue**: `Cannot read properties of undefined (reading 'getChainName')`
+**Fix**: Fixed `this` context binding in controllers - See [commit history]
+
+**Issue**: IPFS upload fails (503 errors)
+**Fix**: IPFS now optional with graceful fallback to direct URLs
+
+### Frontend Issues
+**Issue**: "Transaction hash: pending" never updates
+**Fix**: Use gasless minting (MetaMask Delegation) for real on-chain transactions
+
+**Issue**: Smart account not found
+**Fix**: Ensure Privy is configured and user has signed delegation
+
+### Envio Issues
+**Issue**: Events not syncing
+**Fix**: Check RPC URL, contract addresses, and run `npm run codegen`
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
-
-### Development Workflow
+We welcome contributions! See our contributing guidelines:
 
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see [LICENSE](LICENSE) file.
 
-## 🏆 Hackathon Achievement
+## 🏆 Hackathon Submission
 
-**Built for ZetaChain Hackathon 2024**
+**Built for**: MetaMask x Monad x Envio Hackathon 2024
 
-ChainWeave AI demonstrates the power of omnichain technology by creating a seamless, user-friendly platform that bridges AI creativity with blockchain permanence. Our implementation showcases:
+**Categories**:
+- 🎨 Best Use of AI in Web3
+- ⚡ Best Gasless Transaction Implementation (MetaMask Delegation)
+- 🔗 Best Cross-Chain Application
+- 📊 Best Use of Envio Indexer
 
-- **Innovation** - First AI-powered omnichain NFT platform
-- **Technical Excellence** - Production-ready codebase with comprehensive testing
-- **User Experience** - Intuitive interface for both Web3 newcomers and experts
-- **Scalability** - Architecture designed for millions of users
-- **Security** - Enterprise-grade security practices
+**Innovation Highlights**:
+1. **First AI NFT platform with MetaMask Delegation** - Zero gas fees for users
+2. **Real-time indexing** - Envio provides instant blockchain data access
+3. **Production-ready architecture** - Scalable, secure, and well-documented
+4. **Exceptional UX** - One-click NFT creation from prompt to blockchain
 
 ## 🔗 Links
 
-- **Live Demo**: [chainweave.ai](https://chainweave.ai) (Coming Soon)
-- **Backend API**: [API Documentation](https://chainweave-backend-769206503893.us-central1.run.app/api/docs)
-- **Smart Contracts**: [Contract Explorer](https://explorer.zetachain.com)
-- **GitHub**: [Source Code](https://github.com/TheSoftNode/chainweave-ai)
+- **GitHub**: [chainweave-ai](https://github.com/TheSoftNode/chainweave-ai)
+- **Documentation**: [docs/](./docs)
+- **Demo Video**: [Coming Soon]
+- **Live Demo**: [Coming Soon]
 
 ## 💬 Contact
 
-For questions, suggestions, or collaboration opportunities:
-
+- **GitHub**: [@TheSoftNode](https://github.com/TheSoftNode)
 - **Email**: contact@chainweave.ai
 - **Twitter**: [@ChainWeaveAI](https://twitter.com/ChainWeaveAI)
-- **Discord**: [Join our community](https://discord.gg/chainweave)
-- **GitHub**: [TheSoftNode](https://github.com/TheSoftNode)
 
 ---
 
-**Built with ❤️ for the future of creative blockchain technology**
+**Built with ❤️ using MetaMask Delegation, Monad, and Envio**

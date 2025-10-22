@@ -29,9 +29,9 @@ const envSchema = Joi.object({
   JWT_REFRESH_EXPIRE: Joi.string().default('30d'),
   
   // AI Configuration
-  GEMINI_API_KEY: Joi.string().required(),
+  GEMINI_API_KEY: Joi.string().optional(),
   GEMINI_MODEL: Joi.string().default('gemini-1.5-flash'),
-  OPENAI_API_KEY: Joi.string().optional(),
+  OPENAI_API_KEY: Joi.string().required(),
   
   // IPFS
   PINATA_API_KEY: Joi.string().required(),
@@ -40,17 +40,11 @@ const envSchema = Joi.object({
   NFT_STORAGE_API_KEY: Joi.string().optional(),
   
   // Blockchain
-  ZETACHAIN_RPC_URL: Joi.string().uri().required(),
-  ZETACHAIN_CHAIN_ID: Joi.number().default(7000),
-  CHAINWEAVE_CONTRACT_ADDRESS: Joi.string().required(),
-  BACKEND_PRIVATE_KEY: Joi.string().required(),
-  OWNER_PRIVATE_KEY: Joi.string().optional(),
-  
-  // CrossChain Minter Contract Addresses
-  ETHEREUM_SEPOLIA_MINTER: Joi.string().optional(),
-  BASE_SEPOLIA_MINTER: Joi.string().optional(),
-  BSC_TESTNET_MINTER: Joi.string().optional(),
-  POLYGON_AMOY_MINTER: Joi.string().optional(),
+  ETHEREUM_SEPOLIA_RPC: Joi.string().uri().required(),
+  MONAD_TESTNET_RPC: Joi.string().uri().required(),
+  CHAINWEAVE_NFT_ETHEREUM: Joi.string().required(),
+  CHAINWEAVE_NFT_MONAD: Joi.string().required(),
+  DEPLOYER_PRIVATE_KEY: Joi.string().required(),
   
   // Rate limiting
   RATE_LIMIT_WINDOW_MS: Joi.number().default(900000),
@@ -135,19 +129,17 @@ export const config = {
   },
   
   blockchain: {
-    zetachain: {
-      rpcUrl: envVars.ZETACHAIN_RPC_URL,
-      chainId: envVars.ZETACHAIN_CHAIN_ID,
-      contractAddress: envVars.CHAINWEAVE_CONTRACT_ADDRESS,
+    ethereumSepolia: {
+      rpcUrl: envVars.ETHEREUM_SEPOLIA_RPC,
+      chainId: 11155111,
+      contractAddress: envVars.CHAINWEAVE_NFT_ETHEREUM,
     },
-    backendPrivateKey: envVars.BACKEND_PRIVATE_KEY,
-    ownerPrivateKey: envVars.OWNER_PRIVATE_KEY,
-    crossChainMinters: {
-      ethereumSepolia: envVars.ETHEREUM_SEPOLIA_MINTER,
-      baseSepolia: envVars.BASE_SEPOLIA_MINTER,
-      bscTestnet: envVars.BSC_TESTNET_MINTER,
-      polygonAmoy: envVars.POLYGON_AMOY_MINTER,
+    monadTestnet: {
+      rpcUrl: envVars.MONAD_TESTNET_RPC,
+      chainId: 10143,
+      contractAddress: envVars.CHAINWEAVE_NFT_MONAD,
     },
+    deployerPrivateKey: envVars.DEPLOYER_PRIVATE_KEY,
   },
   
   rateLimit: {

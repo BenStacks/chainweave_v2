@@ -176,6 +176,24 @@ const nftRequestSchema = new Schema<INFTRequestDocument>({
     trim: true,
     maxlength: [500, 'Error message cannot exceed 500 characters'],
   },
+  likes: {
+    type: [{
+      type: String,
+      lowercase: true,
+      trim: true,
+      match: [/^0x[a-fA-F0-9]{40}$/, 'Invalid wallet address format'],
+    }],
+    default: [],
+  },
+  views: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+  metadataUrl: {
+    type: String,
+    trim: true,
+  },
 }, {
   timestamps: true,
   versionKey: false,

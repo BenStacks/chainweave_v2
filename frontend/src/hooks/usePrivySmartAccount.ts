@@ -1,4 +1,4 @@
-import { usePrivy } from '@privy-io/react-auth';
+import { usePrivy, useWallets } from '@privy-io/react-auth';
 import { useEffect, useState } from 'react';
 
 /**
@@ -6,22 +6,39 @@ import { useEffect, useState } from 'react';
  * EXACT copy from resources/app/src/hooks/useSmartWallet.ts
  */
 export const usePrivySmartAccount = () => {
-  const { ready, authenticated, user } = usePrivy();
+  const { ready, authenticated, user, createWallet } = usePrivy();
+  const { wallets } = useWallets();
   const [embeddedWallet, setEmbeddedWallet] = useState<string | undefined>(undefined);
+  const [creatingWallet, setCreatingWallet] = useState(false);
 
   useEffect(() => {
-    if (ready && authenticated) {
-      // Get embedded wallet created by Privy
-      const wallet = user?.linkedAccounts.find(
-        (account) => account.type === 'wallet' && (account as any).walletClientType === 'privy'
-      );
+    if (ready && authenticated && user) {
+      // Check if embedded wallet exists in wallets array
+      const privyWallet = wallets.find((w) => w.walletClientType === 'privy');
 
-      const walletAddress = wallet && 'address' in wallet ? (wallet as any).address : undefined;
-      if (walletAddress !== embeddedWallet) {
-        setEmbeddedWallet(walletAddress);
+      if (privyWallet) {
+        if (privyWallet.address !== embeddedWallet) {
+          setEmbeddedWallet(privyWallet.address);
+        }
+      } else if (!creatingWallet) {
+        // No embedded wallet found, create one
+        setCreatingWallet(true);
+        createWallet()
+          .then(() => {
+            setCreatingWallet(false);
+          })
+          .catch((error) => {
+            console.error('Failed to create embedded wallet:', error);
+            setCreatingWallet(false);
+          });
+      }
+    } else if (!authenticated) {
+      // Clear wallet when user logs out
+      if (embeddedWallet) {
+        setEmbeddedWallet(undefined);
       }
     }
-  }, [ready, authenticated, user]);
+  }, [ready, authenticated, user, wallets, embeddedWallet, creatingWallet, createWallet]);
 
   return {
     embeddedWallet: embeddedWallet ? embeddedWallet : null,

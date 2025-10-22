@@ -8,7 +8,13 @@ import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 
-export function NFTPreview() {
+interface NFTPreviewProps {
+  imageUrl?: string | null
+  name?: string
+  description?: string
+}
+
+export function NFTPreview({ imageUrl, name, description }: NFTPreviewProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -26,21 +32,29 @@ export function NFTPreview() {
         </CardHeader>
         <CardContent className="space-y-4">
           {/* NFT Image */}
-          <div className="aspect-square bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 rounded-xl flex items-center justify-center border border-primary/20">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">🎨</span>
+          <div className="aspect-square bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 rounded-xl flex items-center justify-center border border-primary/20 overflow-hidden">
+            {imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={name || "Generated NFT"}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-2xl">🎨</span>
+                </div>
+                <p className="text-muted-foreground">Your NFT will appear here</p>
               </div>
-              <p className="text-muted-foreground">Your NFT will appear here</p>
-            </div>
+            )}
           </div>
 
           {/* NFT Info */}
           <div className="space-y-3">
             <div>
-              <h3 className="text-xl font-bold">Untitled NFT</h3>
+              <h3 className="text-xl font-bold">{name || "Untitled NFT"}</h3>
               <p className="text-muted-foreground text-sm">
-                Add a name and description to see preview
+                {description || "Add a name and description to see preview"}
               </p>
             </div>
 

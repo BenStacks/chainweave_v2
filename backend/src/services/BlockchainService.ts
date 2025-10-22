@@ -22,10 +22,11 @@ export class BlockchainService {
   private chainWeaveContract: ethers.Contract;
 
   constructor() {
-    this.provider = new ethers.JsonRpcProvider(config.blockchain.zetachain.rpcUrl);
-    this.wallet = new ethers.Wallet(config.blockchain.backendPrivateKey, this.provider);
+    // Default to Ethereum Sepolia
+    this.provider = new ethers.JsonRpcProvider(config.blockchain.ethereumSepolia.rpcUrl);
+    this.wallet = new ethers.Wallet(config.blockchain.deployerPrivateKey, this.provider);
     this.chainWeaveContract = new ethers.Contract(
-      config.blockchain.zetachain.contractAddress,
+      config.blockchain.ethereumSepolia.contractAddress,
       CHAINWEAVE_ABI,
       this.wallet
     );
@@ -37,17 +38,18 @@ export class BlockchainService {
     try {
       // Verify connection
       const network = await this.provider.getNetwork();
-      blockchainLogger.info('Connected to ZetaChain network', {
+      blockchainLogger.info('Connected to Ethereum Sepolia network', {
         chainId: Number(network.chainId),
         networkName: network.name,
-        contractAddress: config.blockchain.zetachain.contractAddress,
+        contractAddress: config.blockchain.ethereumSepolia.contractAddress,
       });
 
       // Start listening to contract events
       this.setupEventListeners();
     } catch (error) {
       blockchainLogger.error('Failed to initialize blockchain service:', error);
-      throw error;
+      // Don't throw - allow backend to start without blockchain connection
+      blockchainLogger.warn('Backend will start without blockchain event listeners');
     }
   }
 
@@ -55,6 +57,10 @@ export class BlockchainService {
    * Set up event listeners for smart contract events
    */
   private setupEventListeners(): void {
+    // Skip event listeners for now due to RPC filter limitations
+    blockchainLogger.info('Event listeners disabled - using polling would be needed for production');
+
+    /* Event listeners commented out to avoid RPC filter errors
     // Listen for NFT mint requests
     this.chainWeaveContract.on('NFTMintRequested', async (
       requestId: string,
@@ -123,6 +129,7 @@ export class BlockchainService {
 
       await this.handleMintFailure(requestId, reason);
     });
+    */
   }
 
   /**
@@ -238,14 +245,24 @@ export class BlockchainService {
 
   /**
    * Check if chain is supported
+   * Supported chains: Ethereum Sepolia (11155111), Monad Testnet (10143)
    */
   public async isChainSupported(chainId: number): Promise<boolean> {
-    try {
-      return await this.chainWeaveContract['supportedChains']!(chainId);
-    } catch (error) {
-      blockchainLogger.error('Failed to check chain support', { chainId, error });
-      return false;
+    const supportedChainIds: number[] = [
+      config.blockchain.ethereumSepolia.chainId, // 11155111
+      config.blockchain.monadTestnet.chainId,     // 10143
+    ];
+
+    const isSupported = supportedChainIds.includes(chainId);
+
+    if (!isSupported) {
+      blockchainLogger.warn('Unsupported chain requested', {
+        chainId,
+        supportedChains: supportedChainIds
+      });
     }
+
+    return isSupported;
   }
 
   /**
@@ -264,6 +281,7 @@ export class BlockchainService {
   /**
    * Handle new mint request from blockchain event
    */
+  // @ts-ignore - Disabled for now, will be used when event listeners are re-enabled
   private async handleNewMintRequest(eventData: {
     requestId: string;
     sender: string;
@@ -315,6 +333,7 @@ export class BlockchainService {
   /**
    * Handle mint completion
    */
+  // @ts-ignore - Disabled for now, will be used when event listeners are re-enabled
   private async handleMintCompletion(
     requestId: string, 
     data: {
@@ -355,6 +374,7 @@ export class BlockchainService {
   /**
    * Handle mint failure
    */
+  // @ts-ignore - Disabled for now, will be used when event listeners are re-enabled
   private async handleMintFailure(requestId: string, reason: string): Promise<void> {
     try {
       const request = await NFTRequest.findByRequestId(requestId);

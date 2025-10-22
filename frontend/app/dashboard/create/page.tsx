@@ -1,11 +1,18 @@
-import { 
+"use client"
+
+import { useState } from "react"
+import {
   CreateNFTForm,
   DashboardLayout,
-  NFTPreview 
+  NFTPreview
 } from "@/components/dashboard"
-
+import { DelegationLog } from "@/components/dashboard/delegation-log"
 
 export default function CreateNFTPage() {
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null)
+  const [nftName, setNftName] = useState("")
+  const [nftDescription, setNftDescription] = useState("")
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -19,10 +26,21 @@ export default function CreateNFTPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <CreateNFTForm />
-          <NFTPreview />
+          <CreateNFTForm
+            onImageGenerated={setGeneratedImage}
+            onNameChange={setNftName}
+            onDescriptionChange={setNftDescription}
+          />
+          <NFTPreview
+            imageUrl={generatedImage}
+            name={nftName}
+            description={nftDescription}
+          />
         </div>
       </div>
+
+      {/* Floating Delegation Log for Demo */}
+      <DelegationLog />
     </DashboardLayout>
   )
 }

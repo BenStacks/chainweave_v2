@@ -41,7 +41,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WalletConnector } from "@/components/wallet/WalletConnector"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { SUPPORTED_CHAINS } from "@/constants/web3"
 
 // Mock data for demo - in real app this would come from API/blockchain
@@ -79,7 +79,7 @@ const recentTransactions = [
 ]
 
 export function WalletDashboard() {
-  const { wallet, currentChain, isSupportedChain, switchChain } = useWeb3()
+  const { wallet, currentChain, isSupportedChain, switchChain } = usePrivyWallet()
   const [selectedNetwork, setSelectedNetwork] = useState("all")
   const [autoConnect, setAutoConnect] = useState(true)
   const [showTestnets, setShowTestnets] = useState(true)

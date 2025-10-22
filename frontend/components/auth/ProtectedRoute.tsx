@@ -119,7 +119,7 @@ export function ProtectedRoute({
                   Current network is not supported for this feature
                 </p>
                 <Button className="w-full">
-                  Switch to ZetaChain
+                  Switch to Supported Network
                 </Button>
               </div>
               

@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PrivyProvider } from "@/src/providers/PrivyProvider";
+import { AuthProvider } from "@/src/providers/AuthProvider";
+import { SmartAccountProvider } from "@/src/providers/SmartAccountProvider";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -17,8 +19,8 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: "ChainWeave AI - AI-Powered Cross-Chain NFTs",
-  description: "Create unique AI-generated NFTs and mint them across multiple blockchain networks with ZetaChain's Universal Apps.",
-  keywords: ["NFT", "AI", "ZetaChain", "Cross-chain", "Blockchain", "Digital Art"],
+  description: "Create unique AI-generated NFTs and mint them across Ethereum Sepolia and Monad Testnet with MetaMask Smart Accounts.",
+  keywords: ["NFT", "AI", "MetaMask", "Ethereum", "Monad", "Cross-chain", "Blockchain", "Digital Art"],
   authors: [{ name: "ChainWeave AI Team" }],
   creator: "ChainWeave AI",
   publisher: "ChainWeave AI",
@@ -76,7 +78,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <PrivyProvider>
-            {children}
+            <AuthProvider>
+              <SmartAccountProvider>
+                {children}
+              </SmartAccountProvider>
+            </AuthProvider>
           </PrivyProvider>
         </ThemeProvider>
       </body>

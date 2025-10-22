@@ -12,11 +12,12 @@ export class NFTRequestController {
   private getChainName(chainId: number): string {
     const chainMap: { [key: number]: string } = {
       1: 'Ethereum',
-      137: 'Polygon', 
+      137: 'Polygon',
       56: 'BSC',
       7000: 'ZetaChain',
       7001: 'ZetaChain Testnet',
       11155111: 'Ethereum Sepolia',
+      10143: 'Monad Testnet',
       80002: 'Polygon Amoy',
       97: 'BSC Testnet',
       84532: 'Base Sepolia',
@@ -70,6 +71,14 @@ export class NFTRequestController {
         return;
       }
 
+      // Get chain name for response
+      let chainName = 'Unknown Chain';
+      try {
+        chainName = this.getChainName(nftData.destinationChainId);
+      } catch (error) {
+        logger.warn('Failed to get chain name', { chainId: nftData.destinationChainId });
+      }
+
       res.status(201).json({
         success: true,
         data: {
@@ -78,7 +87,7 @@ export class NFTRequestController {
           name: nftData.metadata?.name || 'AI Generated Artwork',
           description: nftData.metadata?.description || '',
           status: nftData.status,
-          chain: this.getChainName(nftData.destinationChainId),
+          chain: chainName,
           dateCreated: nftData.createdAt,
           imageUrl: nftData.aiGenerationData?.generatedImageUrl,
           tokenURI: nftData.aiGenerationData?.tokenURI,
@@ -535,26 +544,37 @@ export class NFTRequestController {
       }
 
       // Format NFTs for frontend compatibility
-      const formattedNFTs = result.data.requests.map(nft => ({
-        id: nft._id,
-        requestId: nft.requestId,
-        name: nft.metadata?.name || 'AI Generated Artwork',
-        description: nft.metadata?.description || '',
-        price: '0 ETH', // Default since these are generated, not marketplace items
-        usdPrice: '$0.00',
-        likes: 0, // Would come from a likes system
-        views: 0, // Would come from analytics
-        chain: this.getChainName(nft.destinationChainId),
-        status: this.mapStatusToFrontend(nft.status),
-        category: 'Art', // AI generated is always Art category
-        rarity: this.calculateRarity(nft.metadata?.attributes?.length || 0),
-        dateCreated: nft.createdAt,
-        imageUrl: nft.aiGenerationData?.generatedImageUrl,
-        metadata: nft.metadata,
-        tokenId: nft.blockchainData?.tokenId,
-        tokenURI: nft.aiGenerationData?.tokenURI,
-        transactionHash: nft.blockchainData?.transactionHash,
-      }));
+      const formattedNFTs = result.data.requests.map((nft) => {
+        const chainName = this.getChainName(nft.destinationChainId);
+        const status = this.mapStatusToFrontend(nft.status);
+        const rarity = this.calculateRarity(nft.metadata?.attributes?.length || 0);
+
+        return {
+          _id: nft._id.toString(),
+          id: nft._id,
+          requestId: nft.requestId,
+          title: nft.metadata?.name || 'AI Generated Artwork',
+          name: nft.metadata?.name || 'AI Generated Artwork',
+          description: nft.metadata?.description || '',
+          price: '0 ETH', // Default since these are generated, not marketplace items
+          usdPrice: '$0.00',
+          likes: (nft as any).likes || [],
+          views: (nft as any).views || 0,
+          chain: chainName,
+          chainId: nft.destinationChainId,
+          status: status,
+          minted: nft.status === RequestStatus.COMPLETED,
+          category: 'Art', // AI generated is always Art category
+          rarity: rarity,
+          dateCreated: nft.createdAt,
+          imageUrl: nft.aiGenerationData?.generatedImageUrl,
+          metadata: nft.metadata,
+          metadataUrl: (nft as any).metadataUrl || nft.aiGenerationData?.tokenURI,
+          tokenId: nft.blockchainData?.tokenId,
+          tokenURI: nft.aiGenerationData?.tokenURI,
+          transactionHash: nft.blockchainData?.transactionHash,
+        };
+      });
 
       res.status(200).json({
         success: true,
@@ -620,13 +640,39 @@ export class NFTRequestController {
         return;
       }
 
-      const { requestId: _requestId } = req.params;
+      const { requestId } = req.params;
+      const walletAddress = req.user.walletAddress.toLowerCase();
 
-      // For now, just return success - would implement like system
+      const result = await nftRequestService.getRequestById(requestId!);
+
+      if (!result.success || !result.data) {
+        res.status(404).json({
+          success: false,
+          error: 'NFT not found',
+        } as ApiResponse);
+        return;
+      }
+
+      const nft = result.data as any;
+      const likes = nft.likes || [];
+      const isLiked = likes.includes(walletAddress);
+
+      // Toggle like
+      if (isLiked) {
+        nft.likes = likes.filter((addr: string) => addr !== walletAddress);
+      } else {
+        nft.likes = [...likes, walletAddress];
+      }
+
+      await nft.save();
+
       res.status(200).json({
         success: true,
-        data: { liked: true, totalLikes: 1 },
-        message: 'NFT liked successfully',
+        data: {
+          liked: !isLiked,
+          totalLikes: nft.likes.length
+        },
+        message: isLiked ? 'NFT unliked successfully' : 'NFT liked successfully',
       } as ApiResponse);
 
     } catch (error) {

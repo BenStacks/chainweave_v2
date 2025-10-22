@@ -1,11 +1,13 @@
-import { 
+import {
   DashboardHeader,
   StatsCards,
   QuickActions,
   RecentActivity,
   NFTGallery,
-  DashboardLayout 
+  DashboardLayout
 } from "@/components/dashboard"
+import { SmartAccountStatus } from "@/components/dashboard/smart-account-status"
+import { DelegationLog } from "@/components/dashboard/delegation-log"
 
 export default function DashboardPage() {
   return (
@@ -19,12 +21,16 @@ export default function DashboardPage() {
             <QuickActions />
             <NFTGallery />
           </div>
-          
+
           <div className="space-y-6">
+            <SmartAccountStatus />
             <RecentActivity />
           </div>
         </div>
       </div>
+
+      {/* Floating Delegation Log for Demo */}
+      <DelegationLog />
     </DashboardLayout>
   )
 }

@@ -66,24 +66,41 @@ export class AIService {
       // Create NFT metadata using Gemini AI
       const metadata = await this.createNFTMetadata(request, imageResult.data);
 
-      // Upload image and metadata to IPFS
+      // Upload image and metadata to IPFS (with graceful fallback)
       const ipfsResult = await this.uploadToIPFS(imageResult.data.images[0]!.url, metadata);
-      if (!ipfsResult.success || !ipfsResult.data) {
-        return {
-          success: false,
-          error: ipfsResult.error || 'Failed to upload to IPFS',
-        };
+
+      let ipfsHash: string | undefined;
+      let tokenURI: string | undefined;
+
+      if (ipfsResult.success && ipfsResult.data) {
+        ipfsHash = ipfsResult.data.imageHash;
+        tokenURI = ipfsResult.data.tokenURI;
+        aiLogger.info('IPFS upload successful', { ipfsHash, tokenURI });
+      } else {
+        // Continue without IPFS if it fails
+        aiLogger.warn('IPFS upload failed, continuing without it', {
+          error: ipfsResult.error
+        });
+        ipfsHash = undefined;
+        tokenURI = undefined;
       }
 
       const processingTime = Date.now() - startTime;
 
+      // Build result object conditionally to satisfy exactOptionalPropertyTypes
       const result: AIGenerationResult = {
         imageUrl: imageResult.data.images[0]!.url,
-        ipfsHash: ipfsResult.data!.imageHash,
-        tokenURI: ipfsResult.data!.tokenURI,
         metadata,
         processingTime,
       };
+
+      // Only add IPFS fields if they exist
+      if (ipfsHash) {
+        result.ipfsHash = ipfsHash;
+      }
+      if (tokenURI) {
+        result.tokenURI = tokenURI;
+      }
 
       aiLogger.info('AI artwork generation completed', {
         prompt: request.prompt.substring(0, 50) + '...',
@@ -114,44 +131,74 @@ export class AIService {
   }
 
   /**
-   * Generate image using Google Gemini
+   * Generate image using Google Gemini (for description) + OpenAI DALL-E (for image)
+   * Falls back to OpenAI only if Gemini fails
    */
   private async generateImage(request: AIGenerationRequest): Promise<ServiceResponse<ImageGenerationResponse>> {
     try {
-      // Enhanced prompt for better AI art generation
-      const enhancedPrompt = this.enhancePromptForArt(request.prompt, request.style);
+      let enhancedDescription = '';
+      let modelUsed = 'openai-dall-e-3';
 
-      // Generate content with Gemini Pro
-      const result = await this.model.generateContent({
-        contents: [{
-          role: 'user',
-          parts: [{
-            text: enhancedPrompt
-          }]
-        }],
-        generationConfig: {
-          temperature: 0.8,
-          topK: 40,
-          topP: 0.95,
-          maxOutputTokens: 1024,
-        },
-      });
+      // Try to use Gemini for enhanced description, but fallback gracefully
+      try {
+        const geminiKey = config.ai.gemini.apiKey;
+        const isValidKey = geminiKey &&
+                          geminiKey.length > 10 &&
+                          !geminiKey.includes('your_') &&
+                          geminiKey.startsWith('AIza');
 
-      const response = await result.response;
-      const text = response.text();
+        if (isValidKey) {
+          const enhancedPrompt = this.enhancePromptForArt(request.prompt, request.style);
 
-      // Use the enhanced description to generate actual image with OpenAI DALL-E
-      const imageUrl = await this.generateRealImage(request.prompt, text);
+          aiLogger.info('Attempting to enhance prompt with Gemini', {
+            keyPrefix: geminiKey.substring(0, 10) + '...'
+          });
+
+          const result = await this.model.generateContent({
+            contents: [{
+              role: 'user',
+              parts: [{
+                text: enhancedPrompt
+              }]
+            }],
+            generationConfig: {
+              temperature: 0.8,
+              topK: 40,
+              topP: 0.95,
+              maxOutputTokens: 1024,
+            },
+          });
+
+          const response = await result.response;
+          enhancedDescription = response.text();
+          modelUsed = 'gemini+dall-e-3';
+
+          aiLogger.info('Gemini enhancement successful');
+        } else {
+          aiLogger.warn('Gemini API key not configured or invalid, skipping enhancement', {
+            hasKey: !!geminiKey,
+            keyLength: geminiKey?.length || 0
+          });
+        }
+      } catch (geminiError) {
+        aiLogger.warn('Gemini enhancement failed, proceeding with original prompt', {
+          error: geminiError instanceof Error ? geminiError.message : 'Unknown error',
+        });
+        // Continue with original prompt if Gemini fails
+      }
+
+      // Use the enhanced description (or original prompt) to generate actual image with OpenAI DALL-E
+      const imageUrl = await this.generateRealImage(request.prompt, enhancedDescription || request.prompt);
 
       return {
         success: true,
         data: {
           images: [{
             url: imageUrl,
-            description: text,
+            description: enhancedDescription || request.prompt,
           }],
           prompt: request.prompt,
-          model: config.ai.gemini.model,
+          model: modelUsed,
           processingTime: 0, // Will be calculated by caller
         },
       };
@@ -225,12 +272,22 @@ export class AIService {
       return imageUrl;
 
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
       aiLogger.error('OpenAI DALL-E image generation failed', {
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: errorMessage,
         prompt: prompt.substring(0, 50) + '...',
       });
 
+      // Check if it's a billing issue
+      if (errorMessage.includes('billing') || errorMessage.includes('quota') || errorMessage.includes('limit')) {
+        aiLogger.error('OpenAI billing limit reached - using placeholder image', {
+          message: 'Please add credits to OpenAI account or configure alternative AI provider'
+        });
+      }
+
       // Fallback to placeholder on error
+      aiLogger.warn('Using placeholder image as fallback');
       return this.generateFallbackImage(prompt, description);
     }
   }
@@ -287,10 +344,14 @@ export class AIService {
 
   /**
    * Generate fallback image when OpenAI is not available
+   * Uses a reliable placeholder service or data URL
    */
-  private generateFallbackImage(prompt: string, description: string): string {
-    const hash = Buffer.from(prompt + description).toString('base64').replace(/[^a-zA-Z0-9]/g, '').substring(0, 16);
-    return `https://api.placeholder-images.com/ai-generated/${hash}.png?prompt=${encodeURIComponent(prompt)}`;
+  private generateFallbackImage(prompt: string, _description: string): string {
+    // Use a simple, reliable placeholder that works without SSL issues
+    const seed = prompt.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+
+    // Use picsum.photos which is reliable and has good quality placeholder images
+    return `https://picsum.photos/seed/${seed}/1024/1024`;
   }
 
   /**

@@ -1,19 +1,24 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Eye, Heart, Share2, MoreHorizontal, ExternalLink, Edit, Trash2 } from "lucide-react"
+import { Eye, Heart, Share2, MoreHorizontal, ExternalLink, Edit, Trash2, Loader2 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
+import { apiService } from "@/services/api"
+import { useToast } from "@/hooks/use-toast"
+import type { BackendNFTMetadata } from "@/types/web3"
+import Image from "next/image"
 
-const nftCollection = [
+const nftCollectionMock = [
   {
     id: 1,
     name: "Cosmic Dream #001",
@@ -131,14 +136,19 @@ const getRarityColor = (rarity: string) => {
 }
 
 const getChainColor = (chain: string) => {
-  switch (chain) {
-    case "ZetaChain":
+  switch (chain?.toLowerCase()) {
+    case "zetachain":
+    case "zetachain testnet":
       return "bg-emerald-500"
-    case "Ethereum":
+    case "ethereum":
+    case "ethereum sepolia":
       return "bg-blue-500"
-    case "Polygon":
+    case "monad testnet":
+    case "monad":
       return "bg-purple-500"
-    case "BSC":
+    case "polygon":
+      return "bg-purple-500"
+    case "bsc":
       return "bg-yellow-500"
     default:
       return "bg-gray-500"
@@ -146,13 +156,109 @@ const getChainColor = (chain: string) => {
 }
 
 export function CollectionGrid() {
-  const [likedNFTs, setLikedNFTs] = useState<number[]>([])
+  const { wallet } = usePrivyWallet()
+  const [nfts, setNfts] = useState<BackendNFTMetadata[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [liking, setLiking] = useState<string | null>(null)
+  const { toast } = useToast()
 
-  const toggleLike = (id: number) => {
-    setLikedNFTs(prev => 
-      prev.includes(id) 
-        ? prev.filter(nftId => nftId !== id)
-        : [...prev, id]
+  const fetchNFTs = async () => {
+    if (!wallet.address) return
+
+    try {
+      setIsLoading(true)
+      const response = await apiService.nft.getUserCollection()
+
+      if (response.success && response.data?.nfts) {
+        setNfts(response.data.nfts as unknown as BackendNFTMetadata[])
+      } else {
+        setNfts([])
+      }
+    } catch (err) {
+      console.error('Error fetching NFTs:', err)
+      toast({
+        title: "Error",
+        description: "Failed to load NFTs",
+        variant: "destructive",
+      })
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchNFTs()
+  }, [wallet.address])
+
+  const handleLike = async (nftId: string) => {
+    if (!wallet.address) {
+      toast({
+        title: "Connect Wallet",
+        description: "Please connect your wallet to like NFTs",
+        variant: "destructive",
+      })
+      return
+    }
+
+    try {
+      setLiking(nftId)
+      const response = await apiService.nft.toggleLike(nftId)
+
+      if (response.success) {
+        setNfts(prev => prev.map(nft =>
+          nft._id === nftId
+            ? {
+                ...nft,
+                likes: wallet.address && nft.likes.includes(wallet.address)
+                    ? nft.likes.filter(addr => addr !== wallet.address)
+                    : wallet.address ? [...nft.likes, wallet.address] : nft.likes
+              }
+            : nft
+        ))
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to like NFT",
+        variant: "destructive",
+      })
+    } finally {
+      setLiking(null)
+    }
+  }
+
+  const isLiked = (nft: BackendNFTMetadata) => {
+    return wallet.address && nft.likes.includes(wallet.address)
+  }
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[...Array(6)].map((_, index) => (
+          <Card key={index} className="overflow-hidden">
+            <div className="aspect-square bg-muted animate-pulse" />
+            <CardContent className="p-4">
+              <div className="space-y-3">
+                <div className="h-4 bg-muted rounded animate-pulse w-3/4" />
+                <div className="h-3 bg-muted rounded animate-pulse w-full" />
+                <div className="h-3 bg-muted rounded animate-pulse w-1/2" />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    )
+  }
+
+  if (nfts.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <div className="text-6xl mb-4">🎨</div>
+        <h3 className="text-lg font-semibold mb-2">No NFTs yet</h3>
+        <p className="text-muted-foreground">
+          Create your first AI-generated NFT to see it here!
+        </p>
+      </div>
     )
   }
 
@@ -163,9 +269,9 @@ export function CollectionGrid() {
       transition={{ duration: 0.6 }}
       className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
     >
-      {nftCollection.map((nft, index) => (
+      {nfts.map((nft, index) => (
         <motion.div
-          key={nft.id}
+          key={nft._id}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -175,10 +281,24 @@ export function CollectionGrid() {
           <Card className="overflow-hidden border-primary/20 bg-card/80 backdrop-blur-sm hover:shadow-lg transition-all duration-300 hover:border-primary/30">
             <div className="relative">
               {/* NFT Image */}
-              <div className="aspect-square bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 flex items-center justify-center border-b border-primary/10">
-                <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center">
-                  <span className="text-2xl">🎨</span>
-                </div>
+              <div className="aspect-square border-b border-primary/10">
+                {nft.imageUrl ? (
+                  <Image
+                    src={nft.imageUrl}
+                    alt={nft.title}
+                    fill
+                    className="object-cover"
+                    onError={(e) => {
+                      e.currentTarget.src = "/api/placeholder/300/300"
+                    }}
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 flex items-center justify-center">
+                    <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center">
+                      <span className="text-2xl">🎨</span>
+                    </div>
+                  </div>
+                )}
               </div>
               
               {/* Overlay on hover */}
@@ -195,48 +315,72 @@ export function CollectionGrid() {
               </div>
 
               {/* Status Badge */}
-              <Badge 
-                className={`absolute top-3 left-3 ${getStatusColor(nft.status)}`}
+              <Badge
+                className={`absolute top-3 left-3 ${getStatusColor(nft.minted ? 'Owned' : 'Processing')}`}
               >
-                {nft.status}
+                {nft.minted ? 'Minted' : 'Processing'}
               </Badge>
 
               {/* Rarity Badge */}
-              <Badge 
-                variant="outline" 
-                className={`absolute top-3 right-3 ${getRarityColor(nft.rarity)}`}
+              <Badge
+                variant="outline"
+                className={`absolute top-3 right-3 ${getRarityColor(nft.rarity || 'Common')}`}
               >
-                {nft.rarity}
+                {nft.rarity || 'Common'}
               </Badge>
 
               {/* More Actions */}
               <div className="absolute bottom-3 right-3">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button 
-                      variant="secondary" 
-                      size="sm" 
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
                     >
                       <MoreHorizontal className="w-4 h-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
-                      <Edit className="w-4 h-4 mr-2" />
-                      Edit Details
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
+                    {nft.metadataUrl && (
+                      <DropdownMenuItem
+                        onClick={() => window.open(nft.metadataUrl, '_blank')}
+                      >
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        View Metadata
+                      </DropdownMenuItem>
+                    )}
+                    {nft.transactionHash && (
+                      <DropdownMenuItem
+                        onClick={() => {
+                          let explorerUrl = '';
+                          if (nft.chain?.toLowerCase().includes('sepolia')) {
+                            explorerUrl = `https://sepolia.etherscan.io/tx/${nft.transactionHash}`;
+                          } else if (nft.chain?.toLowerCase().includes('monad')) {
+                            explorerUrl = `https://explorer.testnet.monad.xyz/tx/${nft.transactionHash}`;
+                          } else {
+                            explorerUrl = `https://sepolia.etherscan.io/tx/${nft.transactionHash}`;
+                          }
+                          window.open(explorerUrl, '_blank');
+                        }}
+                      >
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        View on Explorer
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem
+                      onClick={() => {
+                        if (navigator.share) {
+                          navigator.share({
+                            title: nft.title,
+                            text: nft.description,
+                            url: window.location.href
+                          })
+                        }
+                      }}
+                    >
                       <Share2 className="w-4 h-4 mr-2" />
                       Share
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      View on Explorer
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="text-red-600">
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      Delete
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -247,65 +391,80 @@ export function CollectionGrid() {
               <div className="space-y-3">
                 {/* Title and Category */}
                 <div>
-                  <h3 className="font-semibold text-lg truncate">{nft.name}</h3>
+                  <h3 className="font-semibold text-lg truncate">{nft.title}</h3>
                   <p className="text-sm text-muted-foreground line-clamp-2">
                     {nft.description}
                   </p>
                 </div>
 
-                {/* Price */}
+                {/* Token ID */}
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-lg font-bold">{nft.price}</p>
-                    <p className="text-sm text-muted-foreground">{nft.usdPrice}</p>
+                    <p className="text-sm font-medium">
+                      {nft.tokenId ? `Token #${nft.tokenId}` : 'Pending Mint'}
+                    </p>
                   </div>
                   <Badge variant="outline" className="text-xs">
-                    {nft.category}
+                    {nft.category || 'Art'}
                   </Badge>
                 </div>
 
                 {/* Stats */}
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
                   <div className="flex items-center space-x-4">
-                    <button 
-                      onClick={() => toggleLike(nft.id)}
-                      className="flex items-center space-x-1 hover:text-red-500 transition-colors"
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`p-0 h-auto ${isLiked(nft) ? 'text-red-500' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleLike(nft._id);
+                      }}
+                      disabled={liking === nft._id}
                     >
-                      <Heart 
-                        className={`w-4 h-4 ${
-                          likedNFTs.includes(nft.id) ? 'fill-red-500 text-red-500' : ''
-                        }`} 
-                      />
-                      <span>{nft.likes + (likedNFTs.includes(nft.id) ? 1 : 0)}</span>
-                    </button>
+                      {liking === nft._id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Heart className={`w-4 h-4 ${isLiked(nft) ? 'fill-current' : ''}`} />
+                      )}
+                      <span className="ml-1">{nft.likes.length}</span>
+                    </Button>
                     <div className="flex items-center space-x-1">
                       <Eye className="w-4 h-4" />
                       <span>{nft.views}</span>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center space-x-2">
                     <div className={`w-2 h-2 rounded-full ${getChainColor(nft.chain)}`} />
                     <span className="text-xs">{nft.chain}</span>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex space-x-2 pt-2">
-                  {nft.status === "Owned" && (
-                    <Button size="sm" className="flex-1">
-                      List for Sale
+                {/* Transaction URL */}
+                {nft.transactionHash && (
+                  <div className="pt-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => {
+                        let explorerUrl = '';
+                        if (nft.chain?.toLowerCase().includes('sepolia')) {
+                          explorerUrl = `https://sepolia.etherscan.io/tx/${nft.transactionHash}`;
+                        } else if (nft.chain?.toLowerCase().includes('monad')) {
+                          explorerUrl = `https://explorer.testnet.monad.xyz/tx/${nft.transactionHash}`;
+                        } else {
+                          explorerUrl = `https://sepolia.etherscan.io/tx/${nft.transactionHash}`;
+                        }
+                        window.open(explorerUrl, '_blank');
+                      }}
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      View Transaction
                     </Button>
-                  )}
-                  {nft.status === "Listed" && (
-                    <Button size="sm" variant="outline" className="flex-1">
-                      Update Price
-                    </Button>
-                  )}
-                  <Button size="sm" variant="outline">
-                    View Details
-                  </Button>
-                </div>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

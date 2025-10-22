@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Slider } from "@/components/ui/slider"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { apiService } from "@/services/api"
 import { useToast } from "@/hooks/use-toast"
 
@@ -34,7 +34,7 @@ const aspectRatios = [
 ]
 
 export function AIGeneratorForm() {
-  const { wallet } = useWeb3()
+  const { wallet } = usePrivyWallet()
   const { toast } = useToast()
   
   const [generating, setGenerating] = useState(false)

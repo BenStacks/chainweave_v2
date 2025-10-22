@@ -2,13 +2,14 @@ import { NFTRequest, INFTRequestDocument } from '@/models/NFTRequest';
 import { User } from '@/models/User';
 import { blockchainService } from './BlockchainService';
 import { aiService } from './AIService';
-import { 
-  INFTRequest, 
-  RequestStatus, 
-  NFTRequestBody, 
-  ServiceResponse, 
+import {
+  INFTRequest,
+  RequestStatus,
+  NFTRequestBody,
+  ServiceResponse,
   PaginationQuery,
-  BlockchainData 
+  BlockchainData,
+  AIGenerationData
 } from '@/types';
 import { logger } from '@/utils/logger';
 
@@ -288,22 +289,33 @@ export class NFTRequestService {
     }
 
     // Update request with AI generation data
-    await request.setAIGenerationData({
+    const aiGenerationData: Partial<AIGenerationData> = {
       model: 'gemini-pro',
       generatedImageUrl: aiResult.data.imageUrl,
-      ipfsHash: aiResult.data.ipfsHash,
-      tokenURI: aiResult.data.tokenURI,
       processingTime: aiResult.data.processingTime,
       retryCount: 0,
-    });
+    };
+
+    // Only add IPFS fields if they exist
+    if (aiResult.data.ipfsHash) {
+      aiGenerationData.ipfsHash = aiResult.data.ipfsHash;
+    }
+    if (aiResult.data.tokenURI) {
+      aiGenerationData.tokenURI = aiResult.data.tokenURI;
+    }
+
+    await request.setAIGenerationData(aiGenerationData);
 
     await request.setMetadata(aiResult.data.metadata);
     await request.updateStatus(RequestStatus.AI_COMPLETED);
 
+    // Use tokenURI if available, otherwise use direct image URL
+    const tokenURIForBlockchain = aiResult.data.tokenURI || aiResult.data.imageUrl;
+
     // Complete AI generation on blockchain
     const blockchainResult = await blockchainService.completeAIGeneration(
       request.requestId,
-      aiResult.data.tokenURI
+      tokenURIForBlockchain
     );
 
     if (!blockchainResult.success) {

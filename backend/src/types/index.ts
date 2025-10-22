@@ -51,6 +51,9 @@ export interface INFTRequest {
   updatedAt: Date;
   completedAt?: Date;
   errorMessage?: string;
+  likes?: string[];
+  views?: number;
+  metadataUrl?: string;
 }
 
 export interface AIGenerationData {
@@ -208,8 +211,8 @@ export interface AIGenerationRequest {
 
 export interface AIGenerationResult {
   imageUrl: string;
-  ipfsHash: string;
-  tokenURI: string;
+  ipfsHash?: string;
+  tokenURI?: string;
   metadata: NFTMetadata;
   processingTime: number;
 }

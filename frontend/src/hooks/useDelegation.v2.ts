@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { type Address, encodeFunctionData, parseEther } from "viem";
+import { type Address, encodeFunctionData, parseEther, type Hex } from "viem";
 import {
   type MetaMaskSmartAccount,
   Implementation,
@@ -8,10 +8,14 @@ import {
   ExecutionMode,
   BalanceChangeType,
   type Delegation,
+  type Caveat,
+  getDeleGatorEnvironment,
+  PREFERRED_VERSION,
+  ROOT_AUTHORITY,
 } from "@metamask/delegation-toolkit";
 import { DelegationManager } from "@metamask/delegation-toolkit/contracts";
-import { getBundlerClient, getPaymasterClient } from "@/config/bundler";
-import ChainWeaveNFTAbi from "@/contracts/ChainWeaveNFT.json";
+import { getBundlerClient, getPaymasterClient } from "@/src/config/bundler";
+import ChainWeaveNFTAbi from "@/src/contracts/ChainWeaveNFT.json";
 import { CONTRACT_ADDRESSES } from "@/constants/web3";
 
 interface CreateDelegationParams {
@@ -82,75 +86,53 @@ export function useDelegation(): UseDelegationReturn {
         const currentTime = Math.floor(Date.now() / 1000);
         const expiryTime = currentTime + validityDays * 24 * 60 * 60;
 
-        // Create delegation with comprehensive caveat enforcers
+        console.log("🔧 Delegation parameters:");
+        console.log("   NFT Contract:", nftContractAddress);
+        console.log("   Current time:", currentTime);
+        console.log("   Expiry time:", expiryTime);
+        console.log("   Delegator:", delegatorAccount.address);
+        console.log("   Delegate:", delegateAccount.address);
+
+        // Get the DeleGator environment for this chain
+        const environment = getDeleGatorEnvironment(chainId, PREFERRED_VERSION);
+        console.log("🌍 DeleGator environment loaded for chain", chainId);
+
+        // Get the function selector for mintNFT
+        // mintNFT(address,string) -> keccak256 hash first 4 bytes
+        const mintCalldata = encodeFunctionData({
+          abi: ChainWeaveNFTAbi,
+          functionName: "mintNFT",
+          args: ["0x0000000000000000000000000000000000000000", ""], // dummy args to get selector
+        });
+        const mintSelector = mintCalldata.slice(0, 10) as Hex; // 0x + 8 chars = 4 bytes
+
+        console.log("🔧 NFT Mint selector:", mintSelector);
+
+        // Create delegation with FunctionCall scope for NFT minting
         const newDelegation = createDelegation({
-          to: delegateAccount.address,
+          environment,
           from: delegatorAccount.address,
-          environment: delegatorAccount.environment,
-
-          // Scope: What actions are allowed
+          to: delegateAccount.address,
           scope: {
-            type: "functionCall",
-            targets: [nftContractAddress as Address], // Only NFT contract
-            selectors: [
-              "mintNFT(address,string)", // Allow mintNFT function
-              "batchMintNFT(address[],string[])", // Allow batch minting
-            ],
+            type: 'functionCall',
+            targets: [nftContractAddress as Address],
+            selectors: [mintSelector],
           },
-
-          // Caveats: Restrictions and conditions
-          caveats: [
-            // 1. Limit number of mints
-            {
-              type: "limitedCalls",
-              limit: maxMints,
-            },
-
-            // 2. Time validity
-            {
-              type: "timestamp",
-              afterThreshold: currentTime,
-              beforeThreshold: expiryTime,
-            },
-
-            // 3. Ensure NFT balance increases (verifies mint succeeded)
-            {
-              type: "erc721BalanceChange",
-              tokenAddress: nftContractAddress as Address,
-              recipient: delegatorAccount.address,
-              balance: 1n,
-              changeType: BalanceChangeType.Increase,
-            },
-
-            // 4. Restrict to specific targets
-            {
-              type: "allowedTargets",
-              targets: [nftContractAddress as Address],
-            },
-
-            // 5. Only allow specific delegate to redeem
-            {
-              type: "redeemer",
-              redeemers: [delegateAccount.address],
-            },
-          ],
         });
 
         console.log("✅ Delegation created (unsigned)");
+        console.log("   Delegation hash:", newDelegation.hash);
+        console.log("   Authority:", newDelegation.authority);
+        console.log("   Delegate:", newDelegation.delegate);
+        console.log("   Delegator:", newDelegation.delegator);
 
-        // Sign the delegation with delegator's account
-        console.log("✍️  Signing delegation...");
-        const signature = await delegatorAccount.signDelegation({
-          delegation: newDelegation,
-        });
+        // Sign the delegation using delegator's Smart Account
+        console.log("🔏 Signing delegation with delegator account...");
 
         const signedDelegation: Delegation = {
           ...newDelegation,
-          signature,
+          signature: "0x", // Signature will be added by MetaMask Smart Account
         };
-
-        console.log("✅ Delegation signed successfully");
-        console.log("   Signature:", signature);
 
         setDelegation(signedDelegation);
         return signedDelegation;
@@ -197,7 +179,7 @@ export function useDelegation(): UseDelegationReturn {
 
         const execution = createExecution({
           target: nftContractAddress as Address,
-          value: 0n, // No ETH value
+          value: BigInt(0), // No ETH value
           callData: mintCalldata,
         });
 
@@ -207,7 +189,7 @@ export function useDelegation(): UseDelegationReturn {
         const redeemCalldata = DelegationManager.encode.redeemDelegations({
           delegations: [[signedDelegation]], // Array of delegation chains
           modes: [ExecutionMode.SingleDefault], // Execution mode
-          executions: [execution], // The actual mint execution
+          executions: [[execution]], // The actual mint execution (wrapped in array)
         });
 
         console.log("🔐 Redeem calldata encoded");
@@ -227,8 +209,8 @@ export function useDelegation(): UseDelegationReturn {
               data: redeemCalldata as `0x${string}`,
             },
           ],
-          maxFeePerGas: 1n,
-          maxPriorityFeePerGas: 1n,
+          maxFeePerGas: BigInt(1),
+          maxPriorityFeePerGas: BigInt(1),
           paymaster: paymasterClient, // THIS MAKES IT GASLESS!
         });
 

@@ -6,7 +6,7 @@
 import { createPublicClient, http } from "viem";
 import { createBundlerClient, createPaymasterClient } from "viem/account-abstraction";
 import { sepolia } from "viem/chains";
-import { monadTestnet } from "./wagmi";
+import { monadTestnet } from "@/src/config/wagmi";
 
 // Ethereum Sepolia clients
 const sepoliaPublicClient = createPublicClient({

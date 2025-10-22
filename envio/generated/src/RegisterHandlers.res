@@ -105,8 +105,8 @@ let registerAllHandlers = () => {
 
   registerContractHandlers(
     ~contractName="ChainWeaveNFT",
-    ~handlerPathRelativeToRoot="src/EventHandlers.ts",
-    ~handlerPathRelativeToConfig="src/EventHandlers.ts",
+    ~handlerPathRelativeToRoot="src/EventHandlers.js",
+    ~handlerPathRelativeToConfig="src/EventHandlers.js",
   )
 
   let generatedConfig = {

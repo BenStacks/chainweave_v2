@@ -5,20 +5,44 @@ import { PrivyProvider as PrivyAuthProvider } from "@privy-io/react-auth";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createConfig, http, WagmiProvider } from "wagmi";
 import { sepolia } from "viem/chains";
-import { monadTestnet } from "@/src/config/wagmi";
+
+// Custom Monad Testnet chain definition
+const monadTestnet = {
+  id: 10143,
+  name: "Monad Testnet",
+  nativeCurrency: {
+    decimals: 18,
+    name: "Monad",
+    symbol: "MON",
+  },
+  rpcUrls: {
+    default: {
+      http: ["https://testnet-rpc.monad.xyz"],
+    },
+    public: {
+      http: ["https://testnet-rpc.monad.xyz"],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: "MonadExplorer",
+      url: "https://testnet.monadexplorer.com",
+    },
+  },
+  testnet: true,
+} as const;
 
 interface Web3ProviderProps {
   children: React.ReactNode;
 }
 
-// Wagmi config for Privy
+// Wagmi config for Privy (minimal config, Privy handles wallets)
 export const config = createConfig({
   chains: [sepolia, monadTestnet],
   transports: {
     [sepolia.id]: http(process.env.NEXT_PUBLIC_ETHEREUM_SEPOLIA_RPC || "https://sepolia.drpc.org"),
     [monadTestnet.id]: http(process.env.NEXT_PUBLIC_MONAD_TESTNET_RPC || "https://testnet-rpc.monad.xyz"),
   },
-  connectors: [],
   ssr: true,
 });
 
@@ -52,7 +76,7 @@ export const PrivyProvider: React.FC<Web3ProviderProps> = ({ children }) => {
           logo: "/logo.png",
         },
         embeddedWallets: {
-          createOnLogin: "users-without-wallets" as any,
+          createOnLogin: "all-users",
         },
         supportedChains: [sepolia, monadTestnet],
         defaultChain: sepolia,

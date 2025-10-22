@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { useToast } from "@/hooks/use-toast"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { apiService } from "@/services/api"
 import { BackendNFTMetadata } from "@/types/web3"
 import Image from "next/image"
@@ -32,7 +32,7 @@ interface Collection {
 }
 
 const categories = ["All", "Art", "Photography", "Gaming", "Music", "Sports", "Utility", "Virtual Worlds", "Other"]
-const chains = ["All Chains", "Ethereum", "Polygon", "BSC", "ZetaChain"]
+const chains = ["All Chains", "Ethereum Sepolia", "Monad Testnet"]
 const sortOptions = ["Recent", "Most Liked", "Most Viewed", "Alphabetical"]
 
 export default function GalleryPage() {
@@ -49,7 +49,7 @@ export default function GalleryPage() {
   const [page, setPage] = React.useState(1)
   const [hasMore, setHasMore] = React.useState(true)
   
-  const { wallet } = useWeb3()
+  const { wallet } = usePrivyWallet()
   const { toast } = useToast()
 
   // Fetch NFTs from backend
@@ -697,10 +697,10 @@ export default function GalleryPage() {
                               size="sm"
                               className="p-0 h-auto text-xs"
                               onClick={() => {
-                                const explorerUrl = selectedNFT.chain === 'Ethereum' 
-                                  ? `https://etherscan.io/tx/${selectedNFT.transactionHash}`
-                                  : selectedNFT.chain === 'ZetaChain'
-                                  ? `https://explorer.zetachain.com/tx/${selectedNFT.transactionHash}`
+                                const explorerUrl = selectedNFT.chain === 'Ethereum Sepolia'
+                                  ? `https://sepolia.etherscan.io/tx/${selectedNFT.transactionHash}`
+                                  : selectedNFT.chain === 'Monad Testnet'
+                                  ? `https://explorer.testnet.monad.xyz/tx/${selectedNFT.transactionHash}`
                                   : `#`
                                 window.open(explorerUrl, '_blank')
                               }}

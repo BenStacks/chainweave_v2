@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 
 const mainFeatures = [
   {
@@ -66,7 +66,7 @@ const benefits = [
 ]
 
 export function FeaturesSection() {
-  const { wallet } = useWeb3();
+  const { wallet } = usePrivyWallet();
 
   return (
     <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden">

@@ -38,7 +38,7 @@ import { NotificationsDropdown } from "@/components/dashboard/activity/notificat
 import { ChainWeaveLogo, ChainWeaveLogoCompact } from "@/components/ui/chainweave-logo"
 import { WalletButton } from "@/components/wallet/WalletButton"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
-import { useWeb3 } from "@/contexts/Web3Context"
+import { usePrivyWallet } from "@/src/hooks/usePrivyWallet"
 import { cn } from "@/lib/utils"
 
 const navItems = [
@@ -94,7 +94,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const pathname = usePathname()
-  const { wallet, disconnectWallet } = useWeb3()
+  const { wallet, disconnectWallet } = usePrivyWallet()
 
   const formatAddress = (address: string) => {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
